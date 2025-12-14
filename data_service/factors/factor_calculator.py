@@ -17,7 +17,9 @@ class FactorData:
 
 class FactorCalculator:
     """Quantitative factor calculator for stock analysis"""
-    
+
+    version = "1.0.0"
+
     def __init__(self):
         self.logger = logging.getLogger(__name__)
         
