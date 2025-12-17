@@ -33,16 +33,16 @@ graph TD
 
 ### 项目初始化配置
 
-- [ ] T001 更新setup.py依赖配置，添加tushare、deepseek-sdk、minimax-sdk到install_requires
-- [ ] T002 创建中国市场适配目录结构：data_service/adapters/china_market.py
-- [ ] T003 创建Tushare数据获取器目录：data_service/fetchers/tushare_fetcher.py
-- [ ] T004 创建A股交易规则目录：data_service/rules/ashare_trading.py
-- [ ] T005 创建中国市场策略目录：data_service/strategies/dragon_tiger.py和margin_trading.py
-- [ ] T006 创建国内AI模型目录：data_service/ai/deepseek_model.py和minimax_model.py
-- [ ] T007 创建中文本地化目录：data_service/localization/chinese.py
-- [ ] T008 创建中文模板目录：data_service/web/templates_zh/
-- [ ] T009 更新.env.example文件，添加TUSHARE_TOKEN、DEEPSEEK_API_KEY、MINIMAX_API_KEY示例
-- [ ] T010 创建测试目录：tests/test_china_market/并初始化__init__.py
+- [x] T001 更新setup.py依赖配置，添加tushare、deepseek-sdk、minimax-sdk到install_requires
+- [x] T002 创建中国市场适配目录结构：data_service/adapters/china_market.py
+- [x] T003 创建Tushare数据获取器目录：data_service/fetchers/tushare_fetcher.py
+- [x] T004 创建A股交易规则目录：data_service/rules/ashare_trading.py
+- [x] T005 创建中国市场策略目录：data_service/strategies/dragon_tiger.py和margin_trading.py
+- [x] T006 创建国内AI模型目录：data_service/ai/deepseek_model.py和minimax_model.py
+- [x] T007 创建中文本地化目录：data_service/localization/chinese.py
+- [x] T008 创建中文模板目录：data_service/web/templates_zh/
+- [x] T009 更新.env.example文件，添加TUSHARE_TOKEN、DEEPSEEK_API_KEY、MINIMAX_API_KEY示例
+- [x] T010 创建测试目录：tests/test_china_market/并初始化__init__.py
 
 ## Phase 2: Foundational
 

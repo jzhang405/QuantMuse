@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import requests
 from typing import Dict, List, Any, Optional, Union
 import logging
 from datetime import datetime, timedelta
@@ -31,87 +32,121 @@ class TradingInsight:
 
 class LLMProvider(ABC):
     """Abstract base class for LLM providers"""
-    
+
     @abstractmethod
     def generate_response(self, prompt: str, **kwargs) -> LLMResponse:
         """Generate response from LLM"""
         pass
-    
+
     @abstractmethod
     def get_model_info(self) -> Dict[str, Any]:
         """Get model information"""
         pass
 
 class OpenAIProvider(LLMProvider):
-    """OpenAI LLM provider"""
-    
-    def __init__(self, api_key: str, model: str = "gpt-3.5-turbo"):
+    """OpenAI LLM provider - 支持 OpenAI 兼容的所有服务"""
+
+    def __init__(self, api_key: str, model: str = "gpt-3.5-turbo",
+                 base_url: str = "https://api.openai.com/v1", **kwargs):
         self.api_key = api_key
         self.model = model
+        self.base_url = base_url.rstrip('/')
+        self.kwargs = kwargs
         self.logger = logging.getLogger(__name__)
-        
-        try:
-            import openai
-            openai.api_key = api_key
-            self.client = openai
-        except ImportError:
-            raise ImportError("OpenAI package not installed. Install with: pip install openai")
-    
+
     def generate_response(self, prompt: str, **kwargs) -> LLMResponse:
-        """Generate response using OpenAI"""
+        """Generate response using OpenAI-compatible API"""
         try:
-            response = self.client.ChatCompletion.create(
-                model=self.model,
-                messages=[
+            # 准备请求参数
+            request_params = {
+                'model': self.model,
+                'messages': [
                     {"role": "system", "content": "You are a financial analyst and trading expert."},
                     {"role": "user", "content": prompt}
                 ],
-                temperature=kwargs.get('temperature', 0.3),
-                max_tokens=kwargs.get('max_tokens', 1000)
+                'temperature': kwargs.get('temperature', 0.3),
+                'max_tokens': kwargs.get('max_tokens', 1000),
+                'stream': kwargs.get('stream', False)
+            }
+
+            # 添加其他参数
+            for key in ['top_p', 'frequency_penalty', 'presence_penalty']:
+                if key in kwargs:
+                    request_params[key] = kwargs[key]
+
+            # 处理特殊参数（如 Minimax 的 group_id）
+            if 'group_id' in self.kwargs:
+                request_params['group_id'] = self.kwargs['group_id']
+
+            # 发送HTTP请求
+            headers = {
+                'Content-Type': 'application/json',
+                'Authorization': f'Bearer {self.api_key}'
+            }
+
+            response = requests.post(
+                f"{self.base_url}/chat/completions",
+                headers=headers,
+                json=request_params,
+                timeout=30
             )
-            
+
+            if response.status_code != 200:
+                raise Exception(f"API调用失败: {response.status_code} - {response.text}")
+
+            response_data = response.json()
+
+            # 解析响应
+            content = response_data['choices'][0]['message']['content']
+            usage = response_data['usage']
+
             return LLMResponse(
-                content=response.choices[0].message.content,
+                content=content,
                 confidence=0.8,  # OpenAI doesn't provide confidence scores
-                metadata={'finish_reason': response.choices[0].finish_reason},
+                metadata={
+                    'finish_reason': response_data['choices'][0]['finish_reason'],
+                    'response_id': response_data.get('id', 'unknown')
+                },
                 timestamp=datetime.now(),
                 model_used=self.model,
-                tokens_used=response.usage.total_tokens,
-                cost=self._calculate_cost(response.usage)
+                tokens_used=usage['total_tokens'],
+                cost=self._calculate_cost(usage['prompt_tokens'], usage['completion_tokens'])
             )
-            
+
         except Exception as e:
             self.logger.error(f"OpenAI API error: {e}")
             raise
-    
+
     def get_model_info(self) -> Dict[str, Any]:
         """Get OpenAI model information"""
         return {
-            'provider': 'OpenAI',
+            'provider': 'OpenAI-compatible',
             'model': self.model,
+            'base_url': self.base_url,
             'max_tokens': 4096 if 'gpt-3.5' in self.model else 8192,
             'supports_functions': True
         }
-    
-    def _calculate_cost(self, usage) -> float:
+
+    def _calculate_cost(self, prompt_tokens: int, completion_tokens: int) -> float:
         """Calculate cost based on token usage"""
-        # Approximate costs (may vary)
+        # Approximate costs (may vary by provider)
         costs = {
             'gpt-3.5-turbo': {'input': 0.0015, 'output': 0.002},
-            'gpt-4': {'input': 0.03, 'output': 0.06}
+            'gpt-4': {'input': 0.03, 'output': 0.06},
+            'deepseek-chat': {'input': 0.00014, 'output': 0.00028},
+            'abab5.5-chat': {'input': 0.00015, 'output': 0.00030}
         }
-        
+
         model_costs = costs.get(self.model, costs['gpt-3.5-turbo'])
-        return (usage.prompt_tokens * model_costs['input'] + 
-                usage.completion_tokens * model_costs['output']) / 1000
+        return (prompt_tokens * model_costs['input'] + completion_tokens * model_costs['output']) / 1000
 
 class LocalLLMProvider(LLMProvider):
     """Local LLM provider using transformers"""
-    
+
     def __init__(self, model_name: str = "microsoft/DialoGPT-medium"):
         self.model_name = model_name
         self.logger = logging.getLogger(__name__)
-        
+
         try:
             from transformers import AutoTokenizer, AutoModelForCausalLM
             self.tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -119,12 +154,12 @@ class LocalLLMProvider(LLMProvider):
             self.tokenizer.pad_token = self.tokenizer.eos_token
         except ImportError:
             raise ImportError("Transformers package not installed. Install with: pip install transformers torch")
-    
+
     def generate_response(self, prompt: str, **kwargs) -> LLMResponse:
         """Generate response using local model"""
         try:
             inputs = self.tokenizer.encode(prompt, return_tensors="pt", truncation=True, max_length=512)
-            
+
             with torch.no_grad():
                 outputs = self.model.generate(
                     inputs,
@@ -133,10 +168,10 @@ class LocalLLMProvider(LLMProvider):
                     do_sample=True,
                     pad_token_id=self.tokenizer.eos_token_id
                 )
-            
+
             response_text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
             response_text = response_text[len(prompt):].strip()
-            
+
             return LLMResponse(
                 content=response_text,
                 confidence=0.6,  # Local models typically have lower confidence
@@ -145,11 +180,11 @@ class LocalLLMProvider(LLMProvider):
                 model_used=self.model_name,
                 tokens_used=len(outputs[0])
             )
-            
+
         except Exception as e:
             self.logger.error(f"Local LLM error: {e}")
             raise
-    
+
     def get_model_info(self) -> Dict[str, Any]:
         """Get local model information"""
         return {
@@ -161,15 +196,15 @@ class LocalLLMProvider(LLMProvider):
 
 class LLMIntegration:
     """LangChain + LLM integration for trading system"""
-    
-    def __init__(self, provider: str = "openai", api_key: str = None, 
-                 model: str = "gpt-3.5-turbo"):
+
+    def __init__(self, provider: str = "openai", api_key: str = None,
+                 model: str = "gpt-3.5-turbo", **kwargs):
         self.logger = logging.getLogger(__name__)
-        self.provider = self._initialize_provider(provider, api_key, model)
-        
+        self.provider = self._initialize_provider(provider, api_key, model, **kwargs)
+
         # Initialize LangChain components
         self._init_langchain()
-        
+
         # Trading-specific prompts
         self.trading_prompts = {
             'market_analysis': self._get_market_analysis_prompt(),
@@ -177,18 +212,45 @@ class LLMIntegration:
             'risk_assessment': self._get_risk_assessment_prompt(),
             'portfolio_optimization': self._get_portfolio_optimization_prompt()
         }
-    
-    def _initialize_provider(self, provider: str, api_key: str, model: str) -> LLMProvider:
+
+    def _initialize_provider(self, provider: str, api_key: str, model: str, **kwargs) -> LLMProvider:
         """Initialize LLM provider"""
-        if provider.lower() == "openai":
+        provider_lower = provider.lower()
+
+        if provider_lower == "openai":
             if not api_key:
                 raise ValueError("OpenAI API key required")
-            return OpenAIProvider(api_key, model)
-        elif provider.lower() == "local":
+            base_url = kwargs.pop('base_url', 'https://api.openai.com/v1')
+            return OpenAIProvider(api_key, model, base_url, **kwargs)
+        elif provider_lower == "deepseek":
+            if not api_key:
+                raise ValueError("DeepSeek API key required")
+            base_url = kwargs.pop('base_url', 'https://api.deepseek.com/v1')
+            return OpenAIProvider(
+                api_key,
+                model or "deepseek-chat",
+                base_url=base_url,
+                **kwargs
+            )
+        elif provider_lower == "minimax":
+            if not api_key:
+                raise ValueError("Minimax API key required")
+            group_id = kwargs.pop('group_id', None)
+            if not group_id:
+                raise ValueError("Minimax Group ID required")
+            base_url = kwargs.pop('base_url', 'https://api.minimax.chat/v1')
+            return OpenAIProvider(
+                api_key,
+                model or "abab5.5-chat",
+                base_url=base_url,
+                group_id=group_id,
+                **kwargs
+            )
+        elif provider_lower == "local":
             return LocalLLMProvider(model)
         else:
             raise ValueError(f"Unsupported provider: {provider}")
-    
+
     def _init_langchain(self):
         """Initialize LangChain components"""
         try:
@@ -196,86 +258,86 @@ class LLMIntegration:
             from langchain.chains import LLMChain
             from langchain.prompts import PromptTemplate
             from langchain.memory import ConversationBufferMemory
-            
+
             self.langchain_available = True
             self.memory = ConversationBufferMemory()
-            
+
         except ImportError:
             self.logger.warning("LangChain not available. Install with: pip install langchain")
             self.langchain_available = False
-    
-    def analyze_market_data(self, market_data: pd.DataFrame, 
+
+    def analyze_market_data(self, market_data: pd.DataFrame,
                            symbols: List[str]) -> TradingInsight:
         """Analyze market data and generate insights"""
         prompt = self._create_market_analysis_prompt(market_data, symbols)
-        
+
         try:
             response = self.provider.generate_response(prompt)
-            
+
             # Parse response to extract insights
             insight = self._parse_trading_insight(response.content, 'analysis', symbols)
             return insight
-            
+
         except Exception as e:
             self.logger.error(f"Market analysis failed: {e}")
             return self._create_default_insight('analysis', symbols)
-    
+
     def generate_trading_signals(self, factor_data: pd.DataFrame,
                                 price_data: pd.DataFrame,
                                 strategy_context: str = "") -> TradingInsight:
         """Generate trading signals based on factor and price data"""
         prompt = self._create_signal_generation_prompt(factor_data, price_data, strategy_context)
-        
+
         try:
             response = self.provider.generate_response(prompt)
-            insight = self._parse_trading_insight(response.content, 'signal', 
+            insight = self._parse_trading_insight(response.content, 'signal',
                                                 list(factor_data.columns))
             return insight
-            
+
         except Exception as e:
             self.logger.error(f"Signal generation failed: {e}")
             return self._create_default_insight('signal', list(factor_data.columns))
-    
+
     def assess_risk(self, portfolio_data: Dict[str, Any],
                    market_conditions: Dict[str, Any]) -> TradingInsight:
         """Assess portfolio risk using LLM"""
         prompt = self._create_risk_assessment_prompt(portfolio_data, market_conditions)
-        
+
         try:
             response = self.provider.generate_response(prompt)
             symbols = list(portfolio_data.get('positions', {}).keys())
             insight = self._parse_trading_insight(response.content, 'risk_warning', symbols)
             return insight
-            
+
         except Exception as e:
             self.logger.error(f"Risk assessment failed: {e}")
             return self._create_default_insight('risk_warning', [])
-    
+
     def optimize_portfolio(self, current_weights: Dict[str, float],
                           factor_scores: Dict[str, Dict[str, float]],
                           constraints: Dict[str, Any]) -> TradingInsight:
         """Generate portfolio optimization recommendations"""
         prompt = self._create_portfolio_optimization_prompt(current_weights, factor_scores, constraints)
-        
+
         try:
             response = self.provider.generate_response(prompt)
             symbols = list(current_weights.keys())
             insight = self._parse_trading_insight(response.content, 'recommendation', symbols)
             return insight
-            
+
         except Exception as e:
             self.logger.error(f"Portfolio optimization failed: {e}")
             return self._create_default_insight('recommendation', list(current_weights.keys()))
-    
-    def answer_trading_question(self, question: str, 
+
+    def answer_trading_question(self, question: str,
                                context_data: Dict[str, Any] = None) -> LLMResponse:
         """Answer trading-related questions"""
         prompt = self._create_question_prompt(question, context_data)
-        
+
         try:
             response = self.provider.generate_response(prompt)
             return response
-            
+
         except Exception as e:
             self.logger.error(f"Question answering failed: {e}")
             return LLMResponse(
@@ -286,46 +348,46 @@ class LLMIntegration:
                 model_used=self.provider.get_model_info()['model'],
                 tokens_used=0
             )
-    
-    def _create_market_analysis_prompt(self, market_data: pd.DataFrame, 
+
+    def _create_market_analysis_prompt(self, market_data: pd.DataFrame,
                                      symbols: List[str]) -> str:
         """Create market analysis prompt"""
         data_summary = market_data.describe().to_string()
-        
+
         return f"""
         Analyze the following market data for symbols {symbols}:
-        
+
         Market Data Summary:
         {data_summary}
-        
+
         Please provide:
         1. Market trend analysis
         2. Key technical levels
         3. Potential catalysts
         4. Risk factors
         5. Trading opportunities
-        
+
         Format your response as JSON with keys: trend, levels, catalysts, risks, opportunities
         """
-    
+
     def _create_signal_generation_prompt(self, factor_data: pd.DataFrame,
                                        price_data: pd.DataFrame,
                                        strategy_context: str) -> str:
         """Create signal generation prompt"""
         factor_summary = factor_data.tail(5).to_string()
         price_summary = price_data.tail(5).to_string()
-        
+
         return f"""
         Generate trading signals based on the following data:
-        
+
         Factor Data (last 5 periods):
         {factor_summary}
-        
+
         Price Data (last 5 periods):
         {price_summary}
-        
+
         Strategy Context: {strategy_context}
-        
+
         Provide trading signals in JSON format with:
         - signal_type: 'buy', 'sell', or 'hold'
         - confidence: 0-1
@@ -333,65 +395,65 @@ class LLMIntegration:
         - target_price: if applicable
         - stop_loss: if applicable
         """
-    
+
     def _create_risk_assessment_prompt(self, portfolio_data: Dict[str, Any],
                                      market_conditions: Dict[str, Any]) -> str:
         """Create risk assessment prompt"""
         return f"""
         Assess portfolio risk based on:
-        
+
         Portfolio Data:
         {json.dumps(portfolio_data, indent=2)}
-        
+
         Market Conditions:
         {json.dumps(market_conditions, indent=2)}
-        
+
         Provide risk assessment in JSON format with:
         - overall_risk: 'low', 'medium', 'high'
         - risk_factors: list of specific risks
         - recommendations: risk mitigation suggestions
         - position_adjustments: suggested changes
         """
-    
+
     def _create_portfolio_optimization_prompt(self, current_weights: Dict[str, float],
                                             factor_scores: Dict[str, Dict[str, float]],
                                             constraints: Dict[str, Any]) -> str:
         """Create portfolio optimization prompt"""
         return f"""
         Optimize portfolio weights based on:
-        
+
         Current Weights:
         {json.dumps(current_weights, indent=2)}
-        
+
         Factor Scores:
         {json.dumps(factor_scores, indent=2)}
-        
+
         Constraints:
         {json.dumps(constraints, indent=2)}
-        
+
         Provide optimization recommendations in JSON format with:
         - suggested_weights: new weight allocation
         - expected_return: estimated return
         - risk_level: portfolio risk assessment
         - rebalancing_actions: specific actions to take
         """
-    
+
     def _create_question_prompt(self, question: str, context_data: Dict[str, Any] = None) -> str:
         """Create question answering prompt"""
         context = ""
         if context_data:
             context = f"\nContext: {json.dumps(context_data, indent=2)}"
-        
+
         return f"""
         Answer the following trading question:
-        
+
         Question: {question}
         {context}
-        
+
         Provide a comprehensive, accurate answer based on financial knowledge and best practices.
         """
-    
-    def _parse_trading_insight(self, content: str, insight_type: str, 
+
+    def _parse_trading_insight(self, content: str, insight_type: str,
                               symbols: List[str]) -> TradingInsight:
         """Parse LLM response into TradingInsight"""
         try:
@@ -401,7 +463,7 @@ class LLMIntegration:
                 reasoning = data.get('reasoning', content)
             else:
                 reasoning = content
-            
+
             return TradingInsight(
                 insight_type=insight_type,
                 content=content,
@@ -411,7 +473,7 @@ class LLMIntegration:
                 reasoning=reasoning,
                 timestamp=datetime.now()
             )
-            
+
         except json.JSONDecodeError:
             # If not JSON, use content as is
             return TradingInsight(
@@ -423,7 +485,7 @@ class LLMIntegration:
                 reasoning=content,
                 timestamp=datetime.now()
             )
-    
+
     def _create_default_insight(self, insight_type: str, symbols: List[str]) -> TradingInsight:
         """Create default insight when LLM fails"""
         return TradingInsight(
@@ -435,35 +497,35 @@ class LLMIntegration:
             reasoning="LLM service unavailable",
             timestamp=datetime.now()
         )
-    
+
     def _get_market_analysis_prompt(self) -> str:
         """Get market analysis system prompt"""
-        return """You are an expert financial analyst specializing in market analysis. 
+        return """You are an expert financial analyst specializing in market analysis.
         Provide accurate, data-driven insights for trading decisions."""
-    
+
     def _get_signal_generation_prompt(self) -> str:
         """Get signal generation system prompt"""
-        return """You are a quantitative trading strategist. 
+        return """You are a quantitative trading strategist.
         Generate trading signals based on factor analysis and market data."""
-    
+
     def _get_risk_assessment_prompt(self) -> str:
         """Get risk assessment system prompt"""
-        return """You are a risk management expert. 
+        return """You are a risk management expert.
         Assess portfolio risks and provide mitigation strategies."""
-    
+
     def _get_portfolio_optimization_prompt(self) -> str:
         """Get portfolio optimization system prompt"""
-        return """You are a portfolio optimization specialist. 
+        return """You are a portfolio optimization specialist.
         Provide optimal weight allocations based on factor analysis."""
-    
+
     def get_provider_info(self) -> Dict[str, Any]:
         """Get information about the current LLM provider"""
         return self.provider.get_model_info()
-    
+
     def get_usage_stats(self) -> Dict[str, Any]:
         """Get usage statistics"""
         return {
             'provider': self.provider.get_model_info()['provider'],
             'model': self.provider.get_model_info()['model'],
             'timestamp': datetime.now()
-        } 
+        }

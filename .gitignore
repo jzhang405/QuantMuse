@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
+*.pyc
 *$py.class
 
 # C extensions
@@ -200,6 +201,9 @@ npm-debug.log*
 # Docker
 .dockerignore
 Dockerfile
-docker-compose.yml 
+docker-compose.yml
 .env
 .claude/
+
+# Documentation and temporary files
+docs/

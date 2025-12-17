@@ -17,7 +17,10 @@ setup(
         'redis',
         'requests',
         'textblob',
-        'openpyxl'
+        'openpyxl',
+        'tushare>=1.2.0',
+        'deepseek-sdk>=0.1.0',
+        'minimax-sdk>=0.1.0'
     ],
     extras_require={
         'test': [
