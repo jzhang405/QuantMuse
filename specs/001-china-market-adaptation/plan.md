@@ -7,42 +7,48 @@
 
 ## Summary
 
-将QuantMuse量化交易系统适配中国金融市场，包括：1) 替换境外数据源为Tushare（A股、港股、基金、期货数据），2) 实现T+1交易制度、涨跌幅限制等中国市场规则，3) 移除境外交易所接口保持合规，4) 全面中文化界面和文档，5) 集成国内AI模型（DEEPSEEK/MINIMAX），6) 支持国内云服务商部署。
+将QuantMuse量化交易系统适配中国金融市场，包括：1) 增加Tushare国内合规数据源（A股、港股、基金、期货数据），2) 实现T+1交易制度、涨跌幅限制等中国市场规则，3) 默认禁用境外交易所接口保持合规，4) 全面中英文双语界面和文档，5) 集成国内AI模型（DEEPSEEK/MINIMAX），6) 支持Linux服务器部署。
 
 ## Technical Context
 
 **Language/Version**: Python 3.11+（基于现有代码库分析）
 **Primary Dependencies**:
-- 数据获取：tushare（替换alpha_vantage、python-binance）
+
+- 数据获取：tushare（增加国内合规数据源）
 - Web框架：FastAPI, uvicorn（现有）
-- AI集成：deepseek-sdk, minimax-sdk（替换openai, langchain-openai）
+- AI集成：requests（OpenAI兼容接口，集成国内AI模型DEEPSEEK/MINIMAX）
 - 数据处理：pandas, numpy（现有）
 - 可视化：matplotlib, plotly（现有）
 - 实时数据：websockets, aiohttp（现有）
 
 **Storage**:
+
 - 文件存储：CSV/Parquet格式市场数据
 - 缓存：Redis（现有）
 - 向量数据库：ChromaDB（现有）
 - 配置：JSON/YAML配置文件
 
 **Testing**: pytest, pytest-cov, pytest-asyncio（现有）
-**Target Platform**: Linux服务器（阿里云/腾讯云部署）
+**Development Environment**: macOS (Apple Silicon)
+**Target Platform**: Linux服务器
 **Project Type**: Web应用 + 数据处理服务（混合架构）
 **Performance Goals**:
+
 - 数据获取：Tushare API调用延迟<3秒
 - 策略回测：单策略1000交易日回测<30秒
 - Web响应：页面加载<2秒，API响应<200ms
 - AI分析：DEEPSEEK/MINIMAX调用<5秒
 
 **Constraints**:
-- 合规性：必须移除所有境外交易所接口
+
+- 合规性：增加国内合规数据源，保持现有境外数据源功能
 - 数据真实性：必须使用真实Tushare数据，禁止mock数据
 - 时区：必须使用北京时间(UTC+8)
 - 交易规则：必须实现T+1、涨跌幅限制
-- 本地化：必须提供完整中文界面和文档
+- 本地化：必须提供完整中英文双语界面和文档
 
 **Scale/Scope**:
+
 - 数据源：支持A股、港股、基金、期货4类市场
 - 策略：新增2个中国市场专属策略（龙虎榜、融资融券）
 - 用户：支持100+并发用户
@@ -53,6 +59,7 @@
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
 **合规性检查 (Compliance Check)**:
+
 - [x] 所有功能必须符合中国金融监管法规要求
   - 增加国内合规数据源（Tushare）
   - 支持A股交易规则（T+1、涨跌幅限制）
@@ -62,10 +69,11 @@
   - 增加DEEPSEEK/MINIMAX作为国内AI模型选项
   - 保持现有境外数据源供国际用户使用
 - [x] 用户数据和交易数据必须存储在境内服务器
-  - 支持阿里云/腾讯云部署选项
+  - 支持Linux服务器部署
   - 提供数据存储位置配置
 
 **数据真实性检查 (Data Authenticity Check)**:
+
 - [x] 明确数据来源和可信度
   - Tushare数据标注明确来源
   - 显示数据更新时间
@@ -80,6 +88,7 @@
   - 标注API调用限制
 
 **本地化检查 (Localization Check)**:
+
 - [x] 适配A股、港股、国债等中国金融市场特性
   - 支持A股、港股、基金、期货
   - 实现T+1交易制度
@@ -88,12 +97,13 @@
   - T+1持仓管理
   - 涨跌停价格限制
   - 停牌规则处理
-- [x] 用户界面和文档使用中文
-  - 界面100%中文化
-  - 错误信息中文显示
-  - 文档提供中文版本
+- [x] 用户界面和文档使用中英文双语
+  - 界面支持中英文切换（默认中文）
+  - 错误信息提供中英文版本
+  - 文档提供中英文版本
 
 **透明诚信检查 (Transparency Check)**:
+
 - [x] 明确区分已完成功能和计划开发功能
   - 功能状态标注（开发中/已上线）
   - 版本更新说明
@@ -159,7 +169,7 @@ data_service/web/
 
 # 配置文件
 config.example.json             # 现有配置（需扩展中国市场配置）
-.env                            # 环境变量（已包含Tushare Token等）
+config.json                     # 配置文件（包含Tushare Token、DEEPSEEK_API_KEY、MINIMAX_API_KEY等）
 
 # 测试文件
 tests/

@@ -6,22 +6,44 @@
 ## 前提条件
 
 ### 1. 环境准备
+
+- 操作系统：macOS (Apple Silicon) 或 Linux x86_64
 - Python 3.11+
 - 已安装QuantMuse基础环境
-- 有效的Tushare Token（从.env文件读取）
-- DEEPSEEK和MINIMAX API密钥（从.env文件读取）
+- 有效的TUSHARE_TOKEN（从config.json读取）
+- DEEPSEEK_API_KEY（从config.json读取）
+- MINIMAX_API_KEY（从config.json读取）
 
 ### 2. 配置文件
-确保 `.env` 文件包含以下配置：
-```bash
-# 数据源
-TUSHARE_TOKEN=your_tushare_token_here
-TUSHARE_TIMEOUT=30
 
-# 国内LLM
-MINIMAX_API_KEY=your_minimax_api_key_here
-DEEPSEEK_API_KEY=your_deepseek_api_key_here
+确保 `config.json` 文件包含以下配置：
+
+```json
+{
+  "api_keys": {
+    "tushare": {
+      "token": "your_tushare_token_here",
+      "timeout": 30
+    },
+    "minimax": {
+      "api_key": "your_minimax_api_key_here",
+      "base_url": "https://api.minimaxi.com/v1",
+      "endpoint": "/chat/completions"
+    },
+    "deepseek": {
+      "api_key": "your_deepseek_api_key_here",
+      "base_url": "https://api.deepseek.com/v1",
+      "endpoint": "/chat/completions"
+    }
+  }
+}
 ```
+
+**注意**:
+
+- Minimax base_url根据用户类型选择：国内用户使用 `https://api.minimaxi.com/v1`，国际用户使用 `https://api.minimax.io/v1`
+- DeepSeek统一使用 `https://api.deepseek.com/v1`
+- 所有AI模型使用OpenAI兼容的 `/chat/completions` endpoint
 
 ## 快速开始
 
@@ -29,16 +51,16 @@ DEEPSEEK_API_KEY=your_deepseek_api_key_here
 
 ```python
 # 导入中国市场适配模块
-from data_service.adapters.china_market import ChinaMarketAdapter
+from data_service.config.config_loader import get_config
 
-# 创建适配器实例
-adapter = ChinaMarketAdapter()
+# 获取配置实例
+config = get_config()
 
-# 检查环境配置
-if adapter.check_environment():
+# 验证配置
+if config.validate():
     print("✅ 环境配置检查通过")
 else:
-    print("❌ 环境配置检查失败，请检查.env文件")
+    print("❌ 环境配置检查失败，请检查config.json文件")
 ```
 
 ### 步骤2：配置Tushare数据源
@@ -234,25 +256,33 @@ if __name__ == "__main__":
 ## 常见问题
 
 ### Q1: Tushare Token无效怎么办？
+
 **A**:
+
 1. 访问 https://tushare.pro 注册获取Token
-2. 更新 `.env` 文件中的 `TUSHARE_TOKEN`
+2. 更新 `config.json` 文件中的 `api_keys.tushare.token`
 3. 重新运行验证脚本
 
 ### Q2: DEEPSEEK/MINIMAX API密钥无效怎么办？
+
 **A**:
+
 1. DEEPSEEK: 访问 https://platform.deepseek.com 获取API密钥
 2. MINIMAX: 访问 https://api.minimax.chat 获取API密钥
-3. 更新 `.env` 文件对应配置
+3. 更新 `config.json` 文件对应配置（api_keys.deepseek.api_key 和 api_keys.minimax.api_key）
 
 ### Q3: 数据获取速度慢怎么办？
+
 **A**:
+
 1. 检查网络连接
 2. 调整 `TUSHARE_TIMEOUT` 参数
 3. 考虑使用Tushare专业版提高调用频率
 
 ### Q4: 如何查看详细日志？
+
 **A**:
+
 ```python
 import logging
 logging.basicConfig(level=logging.DEBUG)
@@ -263,24 +293,26 @@ logging.basicConfig(level=logging.DEBUG)
 验证通过后，可以：
 
 1. **配置中国市场专属策略**
+
    ```python
    from data_service.strategies.dragon_tiger import DragonTigerStrategy
    strategy = DragonTigerStrategy()
    ```
 
-2. **部署到国内云服务**
-   - 参考 `deployment/aliyun.md` 阿里云部署指南
-   - 参考 `deployment/tencent_cloud.md` 腾讯云部署指南
+2. **部署到Linux服务器**
+   - 参考 `deployment/linux.md` Linux部署指南
+   - 参考 `deployment/docker.md` Docker部署指南
 
 3. **集成到现有系统**
-   - 替换原有数据获取器
+   - 增加数据获取器
    - 更新交易规则配置
    - 切换AI模型提供商
 
 ## 支持与反馈
 
 遇到问题请：
-1. 检查 `.env` 文件配置
+
+1. 检查 `config.json` 文件配置
 2. 查看 `logs/china_market.log` 日志文件
 3. 提交Issue到项目仓库
-4. 联系开发团队: dev@quantmuse.example.com
+4. 联系开发团队: zhangchunzhong@outlook.com

@@ -25,6 +25,7 @@ graph TD
 ```
 
 **并行执行机会**:
+
 - US1和US2可并行开始（不同文件）
 - US3、US4、US5可并行（不同关注点）
 - 每个用户故事内部任务可并行（标记[P]）
@@ -41,60 +42,61 @@ graph TD
 - [x] T006 创建国内AI模型目录：data_service/ai/deepseek_model.py和minimax_model.py
 - [x] T007 创建中文本地化目录：data_service/localization/chinese.py
 - [x] T008 创建中文模板目录：data_service/web/templates_zh/
-- [x] T009 更新.env.example文件，添加TUSHARE_TOKEN、DEEPSEEK_API_KEY、MINIMAX_API_KEY示例
+- [x] T009 更新config.json配置文件，添加TUSHARE_TOKEN、DEEPSEEK_API_KEY、MINIMAX_API_KEY示例
 - [x] T010 创建测试目录：tests/test_china_market/并初始化__init__.py
 
 ## Phase 2: Foundational
 
 ### 基础架构和配置
 
-- [ ] T011 创建中国市场适配器基类：data_service/adapters/china_market.py中的ChinaMarketAdapter类
-- [ ] T012 更新配置文件解析逻辑，支持中国市场配置节：config.example.json中添加china_market配置
-- [ ] T013 创建数据源工厂类，支持Tushare数据源注册：data_service/fetchers/__init__.py中注册TushareFetcher
-- [ ] T014 创建BaseFetcher抽象类扩展，支持中国市场数据格式：data_service/fetchers/base.py中添加中国数据格式支持
-- [ ] T015 创建时区工具模块，支持北京时间(UTC+8)：data_service/utils/timezone.py中添加ChinaTimezone工具
-- [ ] T016 创建数据质量评估工具：data_service/utils/data_quality.py中添加数据质量评级逻辑
-- [ ] T017 更新日志配置，支持中文日志输出：data_service/utils/logger.py中添加中文日志格式
-- [ ] T018 创建环境检查脚本：scripts/check_china_env.py验证Tushare Token等配置
+- [x] T011 创建中国市场适配器基类：data_service/adapters/china_market.py中的ChinaMarketAdapter类
+- [x] T012 更新配置文件解析逻辑，支持中国市场配置节：config.example.json中添加china_market配置
+- [x] T013 创建数据源工厂类，支持Tushare数据源注册：data_service/fetchers/__init__.py中注册TushareFetcher
+- [x] T014 创建BaseFetcher抽象类扩展，支持中国市场数据格式：data_service/fetchers/base.py中添加中国数据格式支持
+  - ✅ 确保所有数据源统一使用OHLCV格式
+- [x] T015 创建时区工具模块，支持北京时间(UTC+8)：data_service/utils/timezone.py中添加ChinaTimezone工具
+- [x] T016 创建数据质量评估工具：data_service/utils/data_quality.py中添加数据质量评级逻辑
+- [x] T017 更新日志配置，支持中文日志输出：data_service/utils/logger.py中添加中文日志格式
+- [x] T018 创建环境检查脚本：scripts/check_china_env.py验证Tushare Token等配置
 
 ## Phase 3: US1 - 集成Tushare数据源获取A股数据 (Priority: P1)
 
-**独立测试标准**: 配置TUSHARE_TOKEN并成功获取平安银行(000001.SZ)近30天日线数据，返回完整数据集并标注Tushare来源。
+**独立测试标准**: 在config.json中配置TUSHARE_TOKEN并成功获取平安银行(000001.SZ)近30天日线数据，返回完整数据集并标注Tushare来源。
 
 ### 数据模型实现
 
-- [ ] T019 [P] [US1] 实现ChinaMarketDataSource实体类：data_service/models/china_market.py中的ChinaMarketDataSource类
-- [ ] T020 [P] [US1] 实现MarketDataRecord实体类：data_service/models/china_market.py中的MarketDataRecord类
-- [ ] T021 [P] [US1] 创建数据库迁移脚本：migrations/add_china_market_tables.py添加中国市场相关表
+- [x] T019 [P] [US1] 实现ChinaMarketDataSource实体类：data_service/models/china_market.py中的ChinaMarketDataSource类
+- [x] T020 [P] [US1] 实现MarketDataRecord实体类：data_service/models/china_market.py中的MarketDataRecord类
+- [x] T021 [P] [US1] 创建数据库迁移脚本：migrations/add_china_market_tables.py添加中国市场相关表
 
 ### 数据获取器实现
 
-- [ ] T022 [P] [US1] 实现TushareFetcher基类：data_service/fetchers/tushare_fetcher.py中的TushareFetcher类继承BaseFetcher
-- [ ] T023 [P] [US1] 实现A股数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_ashare_daily_data方法
-- [ ] T024 [P] [US1] 实现港股数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_hk_stock_data方法
-- [ ] T025 [P] [US1] 实现基金数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_fund_data方法
-- [ ] T026 [P] [US1] 实现期货数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_futures_data方法
-- [ ] T027 [P] [US1] 实现数据缓存逻辑：data_service/fetchers/tushare_fetcher.py中的_cache_data方法
-- [ ] T028 [P] [US1] 实现错误处理和重试机制：data_service/fetchers/tushare_fetcher.py中的_handle_error方法
+- [x] T022 [P] [US1] 实现TushareFetcher基类：data_service/fetchers/tushare_fetcher.py中的TushareFetcher类继承BaseFetcher
+- [x] T023 [P] [US1] 实现A股数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_ashare_daily_data方法
+- [x] T024 [P] [US1] 实现港股数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_hk_stock_data方法
+- [x] T025 [P] [US1] 实现基金数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_fund_data方法
+- [x] T026 [P] [US1] 实现期货数据获取方法：data_service/fetchers/tushare_fetcher.py中的get_futures_data方法
+- [x] T027 [P] [US1] 实现数据缓存逻辑：data_service/fetchers/tushare_fetcher.py中的_cache_data方法
+- [x] T028 [P] [US1] 实现错误处理和重试机制：data_service/fetchers/tushare_fetcher.py中的_handle_error方法
 
 ### 数据服务层
 
-- [ ] T029 [P] [US1] 创建ChinaMarketDataService：data_service/services/china_market_service.py中的数据服务类
-- [ ] T030 [P] [US1] 实现数据同步逻辑：data_service/services/china_market_service.py中的sync_market_data方法
-- [ ] T031 [P] [US1] 实现数据质量检查：data_service/services/china_market_service.py中的check_data_quality方法
-- [ ] T032 [P] [US1] 实现数据源切换逻辑：data_service/services/china_market_service.py中的switch_data_source方法
+- [x] T029 [P] [US1] 创建ChinaMarketDataService：data_service/services/china_market_service.py中的数据服务类
+- [x] T030 [P] [US1] 实现数据同步逻辑：data_service/services/china_market_service.py中的sync_market_data方法
+- [x] T031 [P] [US1] 实现数据质量检查：data_service/services/china_market_service.py中的check_data_quality方法
+- [x] T032 [P] [US1] 实现数据源切换逻辑：data_service/services/china_market_service.py中的switch_data_source方法
 
 ### API扩展
 
-- [ ] T033 [P] [US1] 扩展市场数据API端点：data_service/web/api_server.py中添加/get/china-market-data端点
-- [ ] T034 [P] [US1] 扩展数据源配置API：data_service/web/api_server.py中添加/post/configure-tushare端点
-- [ ] T035 [P] [US1] 扩展数据质量查询API：data_service/web/api_server.py中添加/get/data-quality端点
+- [x] T033 [P] [US1] 扩展市场数据API端点：data_service/web/api_server.py中添加/get/china-market-data端点
+- [x] T034 [P] [US1] 扩展数据源配置API：data_service/web/api_server.py中添加/post/configure-tushare端点
+- [x] T035 [P] [US1] 扩展数据质量查询API：data_service/web/api_server.py中添加/get/data-quality端点
 
 ### 测试
 
-- [ ] T036 [P] [US1] 编写TushareFetcher单元测试：tests/test_china_market/test_tushare_fetcher.py
-- [ ] T037 [P] [US1] 编写ChinaMarketDataService集成测试：tests/test_china_market/test_china_market_service.py
-- [ ] T038 [P] [US1] 编写API端点测试：tests/test_china_market/test_china_market_api.py
+- [x] T036 [P] [US1] 编写TushareFetcher单元测试：tests/test_china_market/test_tushare_fetcher.py
+- [x] T037 [P] [US1] 编写ChinaMarketDataService集成测试：tests/test_china_market/test_china_market_service.py
+- [x] T038 [P] [US1] 编写API端点测试：tests/test_china_market/test_china_market_api.py
 
 ## Phase 4: US2 - 实现T+1交易制度下的策略调仓 (Priority: P1)
 
@@ -102,52 +104,52 @@ graph TD
 
 ### 交易规则模型
 
-- [ ] T039 [P] [US2] 实现AShareTradingRule实体类：data_service/models/trading_rules.py中的AShareTradingRule类
-- [ ] T040 [P] [US2] 实现PositionRecord实体类（扩展）：data_service/models/positions.py中扩展PositionRecord类添加T+1字段
-- [ ] T041 [P] [US2] 创建交易规则配置表迁移：migrations/add_trading_rules_tables.py
+- [x] T039 [P] [US2] 实现AShareTradingRule实体类：data_service/models/trading_rules.py中的AShareTradingRule类
+- [x] T040 [P] [US2] 实现PositionRecord实体类（扩展）：data_service/models/positions.py中扩展PositionRecord类添加T+1字段
+- [x] T041 [P] [US2] 创建交易规则配置表迁移：migrations/add_trading_rules_tables.py
 
 ### 交易规则引擎
 
-- [ ] T042 [P] [US2] 实现TPlusOneRuleEngine：data_service/rules/tplusone_engine.py中的T+1规则引擎
-- [ ] T043 [P] [US2] 实现涨跌幅限制验证器：data_service/rules/price_limit_validator.py中的PriceLimitValidator类
-- [ ] T044 [P] [US2] 实现交易时段检查器：data_service/rules/trading_hours_checker.py中的TradingHoursChecker类
-- [ ] T045 [P] [US2] 实现停牌规则处理器：data_service/rules/suspension_handler.py中的SuspensionHandler类
+- [x] T042 [P] [US2] 实现TPlusOneRuleEngine：data_service/rules/tplusone_engine.py中的T+1规则引擎
+- [x] T043 [P] [US2] 实现涨跌幅限制验证器：data_service/rules/price_limit_validator.py中的PriceLimitValidator类
+- [x] T044 [P] [US2] 实现交易时段检查器：data_service/rules/trading_hours_checker.py中的TradingHoursChecker类
+- [x] T045 [P] [US2] 实现停牌规则处理器：data_service/rules/suspension_handler.py中的SuspensionHandler类
 
 ### 策略实现
 
-- [ ] T046 [P] [US2] 实现DragonTigerStrategy龙虎榜策略：data_service/strategies/dragon_tiger.py中的DragonTigerStrategy类
-- [ ] T047 [P] [US2] 实现MarginTradingStrategy融资融券策略：data_service/strategies/margin_trading.py中的MarginTradingStrategy类
-- [ ] T048 [P] [US2] 实现策略参数验证：data_service/strategies/base.py中扩展参数验证支持中国市场规则
-- [ ] T049 [P] [US2] 实现策略信号生成器：data_service/strategies/signal_generator.py中添加中国市场信号逻辑
+- [x] T046 [P] [US2] 实现DragonTigerStrategy龙虎榜策略：data_service/strategies/dragon_tiger.py中的DragonTigerStrategy类
+- [x] T047 [P] [US2] 实现MarginTradingStrategy融资融券策略：data_service/strategies/margin_trading.py中的MarginTradingStrategy类
+- [x] T048 [P] [US2] 实现策略参数验证：data_service/strategies/base.py中扩展参数验证支持中国市场规则
+- [x] T049 [P] [US2] 实现策略信号生成器：data_service/strategies/signal_generator.py中添加中国市场信号逻辑
 
 ### 持仓管理扩展
 
-- [ ] T050 [P] [US2] 扩展PositionManager支持T+1：data_service/backtest/position_manager.py中添加_calculate_tplus_one_date方法
-- [ ] T051 [P] [US2] 实现持仓状态跟踪：data_service/backtest/position_manager.py中添加_track_position_status方法
-- [ ] T052 [P] [US2] 实现自动止损止盈：data_service/backtest/position_manager.py中添加_auto_stop_loss_take_profit方法
+- [x] T050 [P] [US2] 扩展PositionManager支持T+1：data_service/backtest/position_manager.py中添加_calculate_tplus_one_date方法
+- [x] T051 [P] [US2] 实现持仓状态跟踪：data_service/backtest/position_manager.py中添加_track_position_status方法
+- [x] T052 [P] [US2] 实现自动止损止盈：data_service/backtest/position_manager.py中添加_auto_stop_loss_take_profit方法
 
 ### API扩展
 
-- [ ] T053 [P] [US2] 扩展策略创建API支持中国市场参数：data_service/web/api_server.py中更新/strategies/create端点
-- [ ] T054 [P] [US2] 添加交易规则查询API：data_service/web/api_server.py中添加/get/trading-rules端点
-- [ ] T055 [P] [US2] 添加持仓状态查询API：data_service/web/api_server.py中添加/get/position-status端点
+- [x] T053 [P] [US2] 扩展策略创建API支持中国市场参数：data_service/web/api_server.py中更新/strategies/create端点
+- [x] T054 [P] [US2] 添加交易规则查询API：data_service/web/api_server.py中添加/get/trading-rules端点
+- [x] T055 [P] [US2] 添加持仓状态查询API：data_service/web/api_server.py中添加/get/position-status端点
 
 ### 测试
 
-- [ ] T056 [P] [US2] 编写T+1规则引擎测试：tests/test_china_market/test_tplusone_engine.py
-- [ ] T057 [P] [US2] 编写龙虎榜策略测试：tests/test_china_market/test_dragon_tiger_strategy.py
-- [ ] T058 [P] [US2] 编写融资融券策略测试：tests/test_china_market/test_margin_trading_strategy.py
+- [x] T056 [P] [US2] 编写T+1规则引擎测试：tests/test_china_market/test_tplusone_engine.py
+- [x] T057 [P] [US2] 编写龙虎榜策略测试：tests/test_china_market/test_dragon_tiger_strategy.py
+- [x] T058 [P] [US2] 编写融资融券策略测试：tests/test_china_market/test_margin_trading_strategy.py
 
-## Phase 5: US3 - 移除境外交易所接口保持合规 (Priority: P2)
+## Phase 5: US3 - 默认禁用境外交易所接口保持合规 (Priority: P2)
 
-**独立测试标准**: 检查系统配置文件，确认没有Binance等境外交易所配置项，仅显示国内券商接口。
+**独立测试标准**: 检查系统配置文件，确认默认隐藏Binance等境外交易所配置项，优先显示国内券商接口。
 
 ### 配置管理
 
 - [ ] T059 [P] [US3] 创建合规性配置检查器：data_service/compliance/config_checker.py中的ConfigChecker类
 - [ ] T060 [P] [US3] 实现境外接口检测逻辑：data_service/compliance/config_checker.py中的_detect_foreign_interfaces方法
 - [ ] T061 [P] [US3] 创建合规性报告生成器：data_service/compliance/report_generator.py中的ReportGenerator类
-- [ ] T062 [P] [US3] 更新配置文件模板移除境外交易所示例：config.example.json中移除binance等配置节
+- [ ] T062 [P] [US3] 更新配置文件模板隐藏境外交易所示例：config.example.json中默认隐藏binance等配置节
 
 ### 功能开关
 
@@ -182,39 +184,39 @@ graph TD
 
 ### 本地化工具
 
-- [ ] T075 [P] [US4] 实现ChineseLocalizer本地化器：data_service/localization/chinese.py中的ChineseLocalizer类
-- [ ] T076 [P] [US4] 实现人民币格式化：data_service/localization/chinese.py中的format_currency方法
-- [ ] T077 [P] [US4] 实现日期时间格式化：data_service/localization/chinese.py中的format_datetime方法
-- [ ] T078 [P] [US4] 实现数字单位转换：data_service/localization/chinese.py中的convert_number_unit方法
-- [ ] T079 [P] [US4] 实现错误消息本地化：data_service/localization/chinese.py中的get_error_message方法
+- [x] T075 [P] [US4] 实现ChineseLocalizer本地化器：data_service/localization/chinese.py中的ChineseLocalizer类
+- [x] T076 [P] [US4] 实现人民币格式化：data_service/localization/chinese.py中的format_currency方法
+- [x] T077 [P] [US4] 实现日期时间格式化：data_service/localization/chinese.py中的format_datetime方法
+- [x] T078 [P] [US4] 实现数字单位转换：data_service/localization/chinese.py中的convert_number_unit方法
+- [x] T079 [P] [US4] 实现错误消息本地化：data_service/localization/chinese.py中的get_error_message方法
 
 ### 界面模板
 
-- [ ] T080 [P] [US4] 创建中文基础模板：data_service/web/templates_zh/base.html
-- [ ] T081 [P] [US4] 翻译主界面模板：data_service/web/templates_zh/index.html
-- [ ] T082 [P] [US4] 翻译仪表板模板：data_service/web/templates_zh/dashboard.html
-- [ ] T083 [P] [US4] 翻译策略配置模板：data_service/web/templates_zh/strategy_config.html
-- [ ] T084 [P] [US4] 翻译持仓显示模板：data_service/web/templates_zh/positions.html
+- [x] T080 [P] [US4] 创建中文基础模板：data_service/web/templates_zh/base.html
+- [x] T081 [P] [US4] 翻译主界面模板：data_service/web/templates_zh/index.html
+- [x] T082 [P] [US4] 翻译仪表板模板：data_service/web/templates_zh/dashboard.html
+- [x] T083 [P] [US4] 翻译策略配置模板：data_service/web/templates_zh/strategy_config.html
+- [x] T084 [P] [US4] 翻译持仓显示模板：data_service/web/templates_zh/positions.html
 
 ### 静态资源
 
-- [ ] T085 [P] [US4] 更新CSS支持中文字体：data_service/web/static/css/chinese-fonts.css
-- [ ] T086 [P] [US4] 翻译JavaScript提示消息：data_service/web/static/js/messages_zh.js
-- [ ] T087 [P] [US4] 创建中文图标资源：data_service/web/static/images/icons_zh/
+- [x] T085 [P] [US4] 更新CSS支持中文字体：data_service/web/static/css/chinese-fonts.css
+- [x] T086 [P] [US4] 翻译JavaScript提示消息：data_service/web/static/js/messages_zh.js
+- [x] T087 [P] [US4] 创建中文图标资源：data_service/web/static/images/icons_zh/
 
 ### API扩展
 
-- [ ] T088 [P] [US4] 添加本地化配置API：data_service/web/api_server.py中添加/get/localization-config端点
-- [ ] T089 [P] [US4] 添加语言切换API：data_service/web/api_server.py中添加/post/switch-language端点
+- [x] T088 [P] [US4] 添加本地化配置API：data_service/web/api_server.py中添加/get/localization-config端点
+- [x] T089 [P] [US4] 添加语言切换API：data_service/web/api_server.py中添加/post/switch-language端点
 
 ### 测试
 
-- [ ] T090 [P] [US4] 编写本地化工具测试：tests/test_china_market/test_chinese_localizer.py
-- [ ] T091 [P] [US4] 编写界面渲染测试：tests/test_china_market/test_chinese_templates.py
+- [x] T090 [P] [US4] 编写本地化工具测试：tests/test_china_market/test_chinese_localizer.py
+- [x] T091 [P] [US4] 编写界面渲染测试：tests/test_china_market/test_chinese_templates.py
 
-## Phase 7: US5 - 部署国内云服务商并集成DEEPSEEK/MINIMAX (Priority: P3)
+## Phase 7: US5 - 部署Linux服务器并集成DEEPSEEK/MINIMAX (Priority: P3)
 
-**独立测试标准**: 系统在阿里云/腾讯云环境正常运行，DEEPSEEK和MINIMAX Token能成功调用对应模型。
+**独立测试标准**: 系统在Linux环境正常运行，在config.json中配置DEEPSEEK_API_KEY和MINIMAX_API_KEY能成功调用对应模型。
 
 ### AI模型配置
 
@@ -223,34 +225,34 @@ graph TD
 
 ### AI模型集成
 
-- [ ] T094 [P] [US5] 实现DeepSeekModel类：data_service/ai/deepseek_model.py中的DeepSeekModel类继承BaseAIModel
-- [ ] T095 [P] [US5] 实现MinimaxModel类：data_service/ai/minimax_model.py中的MinimaxModel类继承BaseAIModel
-- [ ] T096 [P] [US5] 实现模型工厂支持国内模型：data_service/ai/model_factory.py中注册国内模型
-- [ ] T097 [P] [US5] 实现模型切换逻辑：data_service/ai/model_selector.py中的ModelSelector类
+- [x] T094 [P] [US5] 实现DeepSeekModel类：data_service/ai/deepseek_model.py中的DeepSeekModel类继承BaseAIModel
+- [x] T095 [P] [US5] 实现MinimaxModel类：data_service/ai/minimax_model.py中的MinimaxModel类继承BaseAIModel
+- [x] T096 [P] [US5] 实现模型工厂支持国内模型：data_service/ai/model_factory.py中注册国内模型
+- [x] T097 [P] [US5] 实现模型切换逻辑：data_service/ai/model_selector.py中的ModelSelector类
 
 ### 部署配置
 
-- [ ] T098 [P] [US5] 创建阿里云部署配置：deployment/aliyun/config.yaml
-- [ ] T099 [P] [US5] 创建腾讯云部署配置：deployment/tencent_cloud/config.yaml
-- [ ] T100 [P] [US5] 创建Dockerfile国内镜像优化：Dockerfile.china使用国内镜像源
-- [ ] T101 [P] [US5] 创建部署脚本：scripts/deploy_china.sh支持国内云部署
+- [x] T098 [P] [US5] 创建Linux服务器部署配置：deployment/linux/config.yaml
+- [x] T099 [P] [US5] 创建Docker部署配置：deployment/docker/config.yaml
+- [x] T100 [P] [US5] 创建Dockerfile国内镜像优化：Dockerfile.china使用国内镜像源
+- [x] T101 [P] [US5] 创建部署脚本：scripts/deploy_china.sh支持国内云部署
 
 ### 文档
 
-- [ ] T102 [P] [US5] 编写阿里云部署指南：docs/deployment/aliyun.md
-- [ ] T103 [P] [US5] 编写腾讯云部署指南：docs/deployment/tencent_cloud.md
-- [ ] T104 [P] [US5] 编写国内AI模型集成指南：docs/integration/china_ai_models.md
+- [x] T102 [P] [US5] 编写Linux部署指南：docs/deployment/linux.md
+- [x] T103 [P] [US5] 编写Docker部署指南：docs/deployment/docker.md
+- [x] T104 [P] [US5] 编写国内AI模型集成指南：docs/integration/china_ai_models.md
 
 ### API扩展
 
-- [ ] T105 [P] [US5] 添加AI模型状态API：data_service/web/api_server.py中添加/get/ai-model-status端点
-- [ ] T106 [P] [US5] 添加模型切换API：data_service/web/api_server.py中添加/post/switch-ai-model端点
+- [x] T105 [P] [US5] 添加AI模型状态API：data_service/web/api_server.py中添加/get/ai-model-status端点
+- [x] T106 [P] [US5] 添加模型切换API：data_service/web/api_server.py中添加/post/switch-ai-model端点
 
 ### 测试
 
-- [ ] T107 [P] [US5] 编写DeepSeek模型测试：tests/test_china_market/test_deepseek_model.py
-- [ ] T108 [P] [US5] 编写Minimax模型测试：tests/test_china_market/test_minimax_model.py
-- [ ] T109 [P] [US5] 编写部署配置测试：tests/test_china_market/test_deployment_config.py
+- [x] T107 [P] [US5] 编写DeepSeek模型测试：tests/test_china_market/test_deepseek_model.py
+- [x] T108 [P] [US5] 编写Minimax模型测试：tests/test_china_market/test_minimax_model.py
+- [x] T109 [P] [US5] 编写部署配置测试：tests/test_china_market/test_deployment_config.py
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
@@ -288,6 +290,7 @@ graph TD
 ## Parallel Execution Examples
 
 ### US1内部并行示例
+
 ```bash
 # 并行执行数据模型和API任务
 python -c "from data_service.models.china_market import ChinaMarketDataSource" &  # T019
@@ -296,6 +299,7 @@ python -c "from data_service.web.api_server import app" &                       
 ```
 
 ### US2内部并行示例
+
 ```bash
 # 并行执行交易规则和策略任务
 python -c "from data_service.rules.tplusone_engine import TPlusOneRuleEngine" &   # T042
@@ -304,6 +308,7 @@ python -c "from data_service.backtest.position_manager import PositionManager" &
 ```
 
 ### 跨用户故事并行示例
+
 ```bash
 # US1, US4, US5可并行（不同关注点）
 # US1: 数据源集成
@@ -317,17 +322,20 @@ python scripts/setup_china_ai.py &
 ## Implementation Strategy
 
 ### MVP范围（最小可行产品）
+
 1. **核心**: US1 (Tushare数据源集成) + US2基础 (T+1规则)
 2. **优先级**: 先实现数据获取和基本交易规则
 3. **测试**: 确保Tushare数据获取和T+1计算正确
 
 ### 增量交付计划
+
 1. **第1周**: 完成Phase 1-2 (Setup + Foundational) + US1核心
 2. **第2周**: 完成US2 (T+1规则) + US4基础 (中文界面)
 3. **第3周**: 完成US3 (合规性) + US5 (AI集成)
 4. **第4周**: 完成Polish阶段 + 完整测试
 
 ### 风险缓解
+
 1. **Tushare API限制**: 实现缓存和限流机制
 2. **国内AI模型稳定性**: 双模型冗余，失败降级
 3. **向后兼容性**: 保持现有API不变，新增端点
@@ -352,6 +360,7 @@ python scripts/setup_china_ai.py &
 ## Validation Checklist
 
 所有任务格式验证通过：
+
 - ✅ 每个任务都有唯一Task ID (T001-T125)
 - ✅ 用户故事阶段任务都有[USx]标签
 - ✅ 并行任务标记[P]
