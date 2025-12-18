@@ -1,0 +1,191 @@
+{
+  "api_keys": {
+    "tushare": {
+      "token": "68e06f4484133557795a9da8771a170f7325c85b0fcb8827a9dfc4d3",
+      "timeout": 30
+    },
+    "deepseek": {
+      "api_key": "sk-625cecd275ec4e748486e8bb0654dea5",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-chat"
+    },
+    "minimax": {
+      "api_key": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJHcm91cE5hbWUiOiJ6aG9uZyBDaHVuIiwiVXNlck5hbWUiOiJ6aG9uZyBDaHVuIiwiQWNjb3VudCI6IiIsIlN1YmplY3RJRCI6IjE5ODM3OTA5MDQ1MTQ3MTY2MzQiLCJQaG9uZSI6IjE4NTE5MTE5NDA1IiwiR3JvdXBJRCI6IjE5ODM3OTA5MDQ1MDYzMjgwMjYiLCJQYWdlTmFtZSI6IiIsIk1haWwiOiIiLCJDcmVhdGVUaW1lIjoiMjAyNS0xMS0yMSAxMjo0Mzo1NyIsIlRva2VuVHlwZSI6NCwiaXNzIjoibWluaW1heCJ9.lu5UYVUjvyryaFYqkgI4eAnLlxi_tm1ic_AUxBjYgK0I_V4HtKvqBUhVcUFLJkgSYUw1IMrQmW3VyM9LecBwJmPjC1_QMaR9HMZMZcBVn_qskkRsYo5Ne_GLku59b5AM8Ui-b1Dq0qGnjeGsjJEnNbbu4OpjhbtwX_J-GuG7DZYK6YPiZqvRw0tmegHWWIzAvCp1S3jLgQAKJgX7qr07UBg2OSDwQf_kftgpjXZQqgtECuo-08XsyQFDmDpP9Hx4U1wjD89iD6UreLrg16ynrLsMcFzV03ThkCUzMzcfcBVtBu7qBOQJjp0caUSMjCuRainCe6mB88QsbgODuF8v8Q",
+      "base_url": "https://api.minimaxi.com/v1",
+      "model": "MiniMax-M2"
+    }
+  },
+  "china_market": {
+    "enabled": true,
+    "trading_rules": {
+      "t_plus_one": {
+        "enabled": true,
+        "settlement_days": 1
+      },
+      "price_limit": {
+        "enabled": true,
+        "limits": {
+          "main_board": 0.10,
+          "gem": 0.20,
+          "star_market": 0.20,
+          "beijing": 0.30
+        }
+      },
+      "trading_hours": {
+        "enabled": true,
+        "morning_session": {
+          "start": "09:30",
+          "end": "11:30"
+        },
+        "afternoon_session": {
+          "start": "13:00",
+          "end": "15:00"
+        }
+      }
+    },
+    "data_sources": {
+      "tushare": {
+        "enabled": true,
+        "primary": true
+      }
+    }
+  },
+  "database": {
+    "type": "sqlite",
+    "path": "data/trading_system.db",
+    "postgresql": {
+      "host": "localhost",
+      "port": 5432,
+      "database": "trading_system",
+      "username": "your_username",
+      "password": "your_password"
+    }
+  },
+  "redis": {
+    "host": "localhost",
+    "port": 6379,
+    "password": "",
+    "db": 0
+  },
+  "trading": {
+    "default_commission": 0.001,
+    "default_slippage": 0.0005,
+    "max_position_size": 1000000,
+    "max_leverage": 1.5,
+    "max_drawdown": 0.2,
+    "daily_loss_limit": 0.05,
+    "enable_t_plus_one": true,
+    "enable_price_limit": true
+  },
+  "risk_management": {
+    "var_confidence": 0.95,
+    "max_concentration": 0.3,
+    "min_liquidity": 1000000,
+    "max_volatility": 0.5
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "logs/quantmuse.log",
+    "max_size": "10MB",
+    "backup_count": 5
+  },
+  "web": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "debug": false,
+    "cors_origins": ["http://localhost:8500", "http://127.0.0.1:8500"],
+    "dashboard_port": 8500,
+    "dashboard_host": "0.0.0.0",
+    "dashboard_theme": "light",
+    "dashboard_auto_refresh": true,
+    "dashboard_refresh_interval": 30
+  },
+  "data": {
+    "default_lookback_days": 252,
+    "update_frequency": 60,
+    "cache_duration": 3600,
+    "max_data_points": 10000,
+    "market_data_update_interval": 300,
+    "realtime_data_update_interval": 60,
+    "cache_ttl_short": 300,
+    "cache_ttl_medium": 3600,
+    "cache_ttl_long": 86400
+  },
+  "ai": {
+    "primary_model": "deepseek",
+    "fallback_model": "minimax",
+    "max_tokens": 1000,
+    "temperature": 0.7,
+    "analysis_timeout": 30,
+    "enable_sentiment_analysis": true,
+    "enable_strategy_recommendation": true
+  },
+  "strategies": {
+    "default": {
+      "lookback_days": 30,
+      "max_stocks": 10,
+      "stop_loss": 0.05,
+      "take_profit": 0.10
+    },
+    "dragon_tiger": {
+      "enabled": true,
+      "lookback_days": 5,
+      "min_institution_ratio": 0.3,
+      "min_total_amount": 10000000,
+      "max_stocks": 10,
+      "weight_method": "equal",
+      "exit_days": 3,
+      "stop_loss": -0.05,
+      "take_profit": 0.10
+    },
+    "margin_trading": {
+      "enabled": true,
+      "lookback_days": 10,
+      "min_margin_ratio": 0.05,
+      "min_turnover": 100000000,
+      "max_stocks": 8,
+      "weight_method": "margin_change",
+      "holding_days": 5,
+      "stop_loss": -0.08,
+      "take_profit": 0.12,
+      "use_short_selling": false,
+      "max_leverage": 1.5
+    }
+  },
+  "localization": {
+    "language": "zh-CN",
+    "region": "CN",
+    "currency": "CNY",
+    "currency_symbol": "¥",
+    "date_format": "yyyy-MM-dd",
+    "time_format": "HH:mm:ss",
+    "timezone": "Asia/Shanghai",
+    "number_decimal_places": 2,
+    "use_thousand_separator": true,
+    "thousand_separator": ",",
+    "decimal_separator": ".",
+    "auto_convert_units": true,
+    "unit_threshold": 10000,
+    "show_currency_symbol": true,
+    "compact_numbers": true
+  },
+  "compliance": {
+    "enable_compliance_check": true,
+    "allow_foreign_exchanges": false,
+    "data_storage_location": "CN",
+    "encrypt_api_keys": true,
+    "key_encryption_algorithm": "AES-256-GCM"
+  },
+  "deployment": {
+    "environment": "development",
+    "cloud_provider": "aliyun",
+    "region_id": "cn-hangzhou"
+  },
+  "testing": {
+    "test_mode": false,
+    "mock_api_calls": false,
+    "use_sample_data": true,
+    "test_account_id": "test_user_001",
+    "test_initial_balance": 1000000
+  }
+}
