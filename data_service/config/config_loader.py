@@ -64,16 +64,16 @@ class DeepSeekConfig:
 class MinimaxConfig:
     """Minimax API配置"""
     api_key: str
-    group_id: str
-    model: str = "abab5.5-chat"
+    base_url: str = "https://api.minimaxi.com/v1"
+    model: str = "MiniMax-M2"
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "MinimaxConfig":
         """从字典创建配置"""
         return cls(
             api_key=data.get("api_key", ""),
-            group_id=data.get("group_id", ""),
-            model=data.get("model", "abab5.5-chat")
+            base_url=data.get("base_url", "https://api.minimaxi.com/v1"),
+            model=data.get("model", "MiniMax-M2")
         )
 
 
@@ -190,7 +190,7 @@ class Config:
             "api_keys": {
                 "tushare": {"token": "", "timeout": 30},
                 "deepseek": {"api_key": "", "base_url": "https://api.deepseek.com", "model": "deepseek-chat"},
-                "minimax": {"api_key": "", "group_id": "", "model": "abab5.5-chat"}
+                "minimax": {"api_key": "", "base_url": "https://api.minimaxi.com/v1", "model": "MiniMax-M2"}
             },
             "china_market": {
                 "enabled": True,
@@ -292,9 +292,6 @@ class Config:
 
         if not deepseek_config.api_key and not minimax_config.api_key:
             errors.append("至少需要配置一个AI模型（DeepSeek或Minimax）")
-
-        if minimax_config.api_key and not minimax_config.group_id:
-            errors.append("Minimax配置不完整：缺少group_id")
 
         if errors:
             logger.warning(f"配置验证失败: {', '.join(errors)}")

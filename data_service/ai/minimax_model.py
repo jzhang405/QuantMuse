@@ -21,14 +21,14 @@ logger = logging.getLogger(__name__)
 class MinimaxModel(OpenAIProvider):
     """Minimax AI模型 - 使用通用OpenAIProvider"""
 
-    def __init__(self, api_key: Optional[str] = None, group_id: Optional[str] = None,
-                 model: str = "abab5.5-chat", **kwargs):
+    def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None,
+                 model: str = "MiniMax-M2", **kwargs):
         """
         初始化Minimax模型
 
         Args:
             api_key: Minimax API密钥，如果为None则从config.json读取
-            group_id: 群组ID，如果为None则从config.json读取
+            base_url: API基础URL，如果为None则从config.json读取
             model: 模型名称
             **kwargs: 其他参数
         """
@@ -37,15 +37,14 @@ class MinimaxModel(OpenAIProvider):
         minimax_config = config.get_minimax_config()
 
         api_key = api_key or minimax_config.api_key
-        group_id = group_id or minimax_config.group_id
+        base_url = base_url or minimax_config.base_url
         model = model or minimax_config.model
 
         # 调用父类初始化
         super().__init__(
             api_key=api_key,
             model=model,
-            base_url="https://api.minimax.chat/v1",
-            group_id=group_id,
+            base_url=base_url,
             **kwargs
         )
 
@@ -185,7 +184,7 @@ class MinimaxModel(OpenAIProvider):
 
     def is_available(self) -> bool:
         """检查模型是否可用"""
-        return bool(self.api_key and self.kwargs.get('group_id'))
+        return bool(self.api_key and self.base_url)
 
     def _build_trading_insight_prompt(self, market_data: Dict[str, Any],
                                       analysis_type: str, **kwargs) -> str:
@@ -360,17 +359,17 @@ class MinimaxModel(OpenAIProvider):
 
 # 工厂函数
 def create_minimax_model(api_key: Optional[str] = None,
-                         group_id: Optional[str] = None,
+                         base_url: Optional[str] = None,
                          **kwargs) -> MinimaxModel:
     """
     创建Minimax模型实例
 
     Args:
         api_key: API密钥
-        group_id: 群组ID
+        base_url: API基础URL
         **kwargs: 其他参数
 
     Returns:
         MinimaxModel: 模型实例
     """
-    return MinimaxModel(api_key=api_key, group_id=group_id, **kwargs)
+    return MinimaxModel(api_key=api_key, base_url=base_url, **kwargs)

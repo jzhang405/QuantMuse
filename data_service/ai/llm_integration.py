@@ -74,10 +74,6 @@ class OpenAIProvider(LLMProvider):
                 if key in kwargs:
                     request_params[key] = kwargs[key]
 
-            # 处理特殊参数（如 Minimax 的 group_id）
-            if 'group_id' in self.kwargs:
-                request_params['group_id'] = self.kwargs['group_id']
-
             # 发送HTTP请求
             headers = {
                 'Content-Type': 'application/json',
@@ -134,7 +130,7 @@ class OpenAIProvider(LLMProvider):
             'gpt-3.5-turbo': {'input': 0.0015, 'output': 0.002},
             'gpt-4': {'input': 0.03, 'output': 0.06},
             'deepseek-chat': {'input': 0.00014, 'output': 0.00028},
-            'abab5.5-chat': {'input': 0.00015, 'output': 0.00030}
+            'MiniMax-M2': {'input': 0.00015, 'output': 0.00030}
         }
 
         model_costs = costs.get(self.model, costs['gpt-3.5-turbo'])
@@ -235,15 +231,11 @@ class LLMIntegration:
         elif provider_lower == "minimax":
             if not api_key:
                 raise ValueError("Minimax API key required")
-            group_id = kwargs.pop('group_id', None)
-            if not group_id:
-                raise ValueError("Minimax Group ID required")
-            base_url = kwargs.pop('base_url', 'https://api.minimax.chat/v1')
+            base_url = kwargs.pop('base_url', 'https://api.minimaxi.com/v1')
             return OpenAIProvider(
                 api_key,
-                model or "abab5.5-chat",
+                model or "MiniMax-M2",
                 base_url=base_url,
-                group_id=group_id,
                 **kwargs
             )
         elif provider_lower == "local":
