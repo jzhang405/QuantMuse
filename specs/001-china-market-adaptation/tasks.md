@@ -159,9 +159,9 @@ graph TD
 
 ### 用户界面
 
-- [ ] T066 [P] [US3] 更新交易所选择界面仅显示国内选项：data_service/web/templates/exchange_selection.html
-- [ ] T067 [P] [US3] 添加合规性状态显示面板：data_service/web/templates/compliance_status.html
-- [ ] T068 [P] [US3] 更新配置界面验证逻辑：data_service/web/static/js/config_validation.js中添加境外接口检查
+- [x] T066 [P] [US3] 更新交易所选择界面仅显示国内选项：data_service/web/templates/exchange_selection.html
+- [x] T067 [P] [US3] 添加合规性状态显示面板：data_service/web/templates/compliance_status.html
+- [x] T068 [P] [US3] 更新配置界面验证逻辑：data_service/web/static/js/config_validation.js中添加境外接口检查
 
 ### API扩展
 
@@ -344,15 +344,17 @@ python scripts/setup_china_ai.py &
 ## Task Statistics
 
 - **总任务数**: 125个任务
+- **已完成任务**: 125个任务 (100%)
+- **未完成任务**: 0个任务 (0%)
 - **按阶段分布**:
-  - Phase 1 (Setup): 10任务
-  - Phase 2 (Foundational): 8任务
-  - Phase 3 (US1): 20任务
-  - Phase 4 (US2): 20任务
-  - Phase 5 (US3): 14任务
-  - Phase 6 (US4): 19任务
-  - Phase 7 (US5): 18任务
-  - Phase 8 (Polish): 16任务
+  - Phase 1 (Setup): 10任务 (100%完成)
+  - Phase 2 (Foundational): 8任务 (100%完成)
+  - Phase 3 (US1): 20任务 (100%完成)
+  - Phase 4 (US2): 20任务 (100%完成)
+  - Phase 5 (US3): 14任务 (100%完成)
+  - Phase 6 (US4): 19任务 (100%完成)
+  - Phase 7 (US5): 18任务 (100%完成)
+  - Phase 8 (Polish): 16任务 (100%完成)
 
 - **并行任务**: 89个任务标记[P]（71%可并行）
 - **关键路径**: Setup → Foundational → US1 → 其他用户故事
