@@ -2,6 +2,7 @@
   "_comment": "QuantMuse 配置文件示例",
   "_instructions": "复制此文件为 config.json 并填入实际的配置值。API密钥等敏感信息请直接配置在此文件中，无需使用环境变量。",
   "_note": "系统会自动从 config.json 读取配置，如果 config.json 不存在才会使用此示例文件。",
+  "_china_compliance": "默认优先使用国内合规服务。境外交易所和API默认禁用，如需使用请手动启用。",
   "api_keys": {
     "tushare": {
       "token": "your_tushare_token_here",
@@ -14,23 +15,46 @@
     },
     "minimax": {
       "api_key": "your_minimax_api_key_here",
-      "group_id": "your_minimax_group_id_here",
-      "model": "abab5.5-chat"
+      "base_url": "https://api.minimaxi.com/v1",
+      "model": "MiniMax-M2"
     },
+
+    "_comment_foreign": "以下境外交易所和API默认不启用，如需使用请取消注释并设置 enabled: true",
+    "_comment_binance": "Binance (境外交易所)",
     "binance": {
+      "_comment": "取消注释以启用Binance",
+      "_comment_enabled": "enabled: false,",
       "api_key": "your_binance_api_key",
       "secret_key": "your_binance_secret_key",
       "testnet": false
     },
+    "_comment_okx": "OKX (境外交易所)",
+    "okx": {
+      "_comment": "取消注释以启用OKX",
+      "_comment_enabled": "enabled: false,",
+      "api_key": "your_okx_api_key",
+      "secret_key": "your_okx_secret_key",
+      "passphrase": "your_okx_passphrase"
+    },
+
+    "_comment_foreign_ai": "境外AI模型（默认禁用）",
     "openai": {
+      "_comment": "取消注释以启用OpenAI（默认禁用）",
+      "_comment_enabled": "enabled: false,",
       "api_key": "your_openai_api_key",
       "model": "gpt-4",
       "max_tokens": 1000
     },
+
+    "_comment_foreign_data": "境外数据源（默认禁用）",
     "alpha_vantage": {
+      "_comment": "取消注释以启用Alpha Vantage（默认禁用）",
+      "_comment_enabled": "enabled: false,",
       "api_key": "your_alpha_vantage_api_key"
     },
     "yahoo": {
+      "_comment": "取消注释以启用Yahoo Finance（默认禁用）",
+      "_comment_enabled": "enabled: false,",
       "api_key": "your_yahoo_api_key"
     }
   },
@@ -198,12 +222,13 @@
   "ai": {
     "primary_model": "deepseek",
     "fallback_model": "minimax",
-    "llm_provider": "openai",
-    "model": "gpt-4",
+    "llm_provider": "deepseek",
+    "model": "deepseek-chat",
     "temperature": 0.7,
     "max_tokens": 1000,
     "enable_sentiment_analysis": true,
-    "enable_strategy_recommendation": true
+    "enable_strategy_recommendation": true,
+    "_comment": "默认使用国内AI模型（DeepSeek、MiniMax），如需使用OpenAI请更改llm_provider和model"
   },
   "localization": {
     "language": "zh-CN",

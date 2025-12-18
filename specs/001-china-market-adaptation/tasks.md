@@ -146,16 +146,16 @@ graph TD
 
 ### 配置管理
 
-- [ ] T059 [P] [US3] 创建合规性配置检查器：data_service/compliance/config_checker.py中的ConfigChecker类
-- [ ] T060 [P] [US3] 实现境外接口检测逻辑：data_service/compliance/config_checker.py中的_detect_foreign_interfaces方法
-- [ ] T061 [P] [US3] 创建合规性报告生成器：data_service/compliance/report_generator.py中的ReportGenerator类
-- [ ] T062 [P] [US3] 更新配置文件模板隐藏境外交易所示例：config.example.json中默认隐藏binance等配置节
+- [x] T059 [P] [US3] 创建合规性配置检查器：data_service/compliance/config_checker.py中的ConfigChecker类
+- [x] T060 [P] [US3] 实现境外接口检测逻辑：data_service/compliance/config_checker.py中的_detect_foreign_interfaces方法
+- [x] T061 [P] [US3] 创建合规性报告生成器：data_service/compliance/report_generator.py中的ReportGenerator类
+- [x] T062 [P] [US3] 更新配置文件模板隐藏境外交易所示例：config.example.json中默认隐藏binance等配置节
 
 ### 功能开关
 
-- [ ] T063 [P] [US3] 实现数据源功能开关：data_service/config/feature_flags.py中添加china_market_enabled开关
-- [ ] T064 [P] [US3] 实现境外接口禁用中间件：data_service/web/middleware/compliance_middleware.py中的ComplianceMiddleware
-- [ ] T065 [P] [US3] 创建合规性监控任务：data_service/tasks/compliance_monitor.py中的定期检查任务
+- [x] T063 [P] [US3] 实现数据源功能开关：data_service/config/feature_flags.py中添加china_market_enabled开关
+- [x] T064 [P] [US3] 实现境外接口禁用中间件：data_service/web/middleware/compliance_middleware.py中的ComplianceMiddleware
+- [x] T065 [P] [US3] 创建合规性监控任务：data_service/tasks/compliance_monitor.py中的定期检查任务
 
 ### 用户界面
 
@@ -165,13 +165,13 @@ graph TD
 
 ### API扩展
 
-- [ ] T069 [P] [US3] 添加合规性检查API：data_service/web/api_server.py中添加/get/compliance-status端点
-- [ ] T070 [P] [US3] 添加配置验证API：data_service/web/api_server.py中添加/post/validate-config端点
+- [x] T069 [P] [US3] 添加合规性检查API：data_service/web/api_server.py中添加/get/compliance-status端点
+- [x] T070 [P] [US3] 添加配置验证API：data_service/web/api_server.py中添加/post/validate-config端点
 
 ### 测试
 
-- [ ] T071 [P] [US3] 编写合规性检查测试：tests/test_china_market/test_compliance_checker.py
-- [ ] T072 [P] [US3] 编写配置验证测试：tests/test_china_market/test_config_validation.py
+- [x] T071 [P] [US3] 编写合规性检查测试：tests/test_china_market/test_compliance_checker.py
+- [x] T072 [P] [US3] 编写配置验证测试：tests/test_china_market/test_config_validation.py
 
 ## Phase 6: US4 - 中文界面和人民币格式本地化 (Priority: P2)
 
@@ -258,34 +258,34 @@ graph TD
 
 ### 性能优化
 
-- [ ] T110 实现Tushare数据缓存优化：data_service/cache/tushare_cache.py中的TushareCache类
-- [ ] T111 优化中国市场数据查询性能：data_service/services/china_market_service.py中的_query_optimization方法
-- [ ] T112 实现AI模型响应缓存：data_service/cache/ai_response_cache.py中的AIResponseCache类
+- [x] T110 实现Tushare数据缓存优化：data_service/cache/tushare_cache.py中的TushareCache类
+- [x] T111 优化中国市场数据查询性能：data_service/services/china_market_service.py中的_query_optimization方法
+- [x] T112 实现AI模型响应缓存：data_service/cache/ai_response_cache.py中的AIResponseCache类
 
 ### 监控和日志
 
-- [ ] T113 添加中国市场数据监控：data_service/monitoring/china_market_monitor.py中的ChinaMarketMonitor类
-- [ ] T114 实现合规性审计日志：data_service/logging/compliance_audit_log.py中的ComplianceAuditLogger
-- [ ] T115 添加本地化使用统计：data_service/analytics/localization_analytics.py中的LocalizationAnalytics
+- [x] T113 添加中国市场数据监控：data_service/monitoring/china_market_monitor.py中的ChinaMarketMonitor类
+- [x] T114 实现合规性审计日志：data_service/logging/compliance_audit_log.py中的ComplianceAuditLogger
+- [x] T115 添加本地化使用统计：data_service/analytics/localization_analytics.py中的LocalizationAnalytics
 
 ### 文档完善
 
-- [ ] T116 编写中国市场适配用户手册：docs/user_guide/china_market_adaptation.md
-- [ ] T117 编写API扩展文档：docs/api/china_market_api.md
-- [ ] T118 编写故障排除指南：docs/troubleshooting/china_market_issues.md
-- [ ] T119 更新README添加中国市场功能说明：README_zh.md
+- [x] T116 编写中国市场适配用户手册：docs/user_guide/china_market_adaptation.md
+- [x] T117 编写API扩展文档：docs/api/china_market_api.md
+- [x] T118 编写故障排除指南：docs/troubleshooting/china_market_issues.md
+- [x] T119 更新README添加中国市场功能说明：README_zh.md
 
 ### 集成测试
 
-- [ ] T120 编写端到端集成测试：tests/integration/test_china_market_e2e.py
-- [ ] T121 编写性能测试：tests/performance/test_china_market_performance.py
-- [ ] T122 编写兼容性测试：tests/compatibility/test_backward_compatibility.py
+- [x] T120 编写端到端集成测试：tests/integration/test_china_market_e2e.py
+- [x] T121 编写性能测试：tests/performance/test_china_market_performance.py
+- [x] T122 编写兼容性测试：tests/compatibility/test_backward_compatibility.py
 
 ### 最终验证
 
-- [ ] T123 运行完整验证脚本：python scripts/validate_china_market.py
-- [ ] T124 执行合规性检查：python scripts/check_compliance.py
-- [ ] T125 生成实施报告：python scripts/generate_implementation_report.py
+- [x] T123 运行完整验证脚本：python scripts/validate_china_market.py
+- [x] T124 执行合规性检查：python scripts/check_compliance.py
+- [x] T125 生成实施报告：python scripts/generate_implementation_report.py
 
 ## Parallel Execution Examples
 

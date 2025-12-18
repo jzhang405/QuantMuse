@@ -329,7 +329,67 @@ class APIServer:
             except Exception as e:
                 self.logger.error(f"Failed to get recent trades: {e}")
                 raise HTTPException(status_code=500, detail=str(e))
-    
+
+        # 合规性相关API端点
+
+        @self.app.get("/api/compliance-status")
+        async def get_compliance_status():
+            """获取合规性状态"""
+            try:
+                from ..compliance.config_checker import ConfigChecker
+                from ..config.feature_flags import get_feature_flags
+
+                checker = ConfigChecker()
+                report = checker.generate_report()
+
+                flags = get_feature_flags()
+                flags_summary = flags.get_status_summary()
+
+                return {
+                    "is_compliant": report.is_compliant,
+                    "total_issues": report.total_issues,
+                    "errors": report.errors,
+                    "warnings": report.warnings,
+                    "infos": report.infos,
+                    "timestamp": report.timestamp,
+                    "feature_flags": flags_summary,
+                    "china_market_enabled": flags.is_enabled('china_market_enabled'),
+                    "foreign_exchanges_blocked": flags.is_enabled('foreign_exchanges_blocked')
+                }
+
+            except Exception as e:
+                self.logger.error(f"Failed to get compliance status: {e}")
+                raise HTTPException(status_code=500, detail=str(e))
+
+        @self.app.post("/api/validate-config")
+        async def validate_config():
+            """验证配置合规性"""
+            try:
+                from ..compliance.config_checker import ConfigChecker
+
+                checker = ConfigChecker()
+                report = checker.generate_report()
+
+                return {
+                    "is_valid": report.errors == 0,
+                    "compliance_status": "compliant" if report.is_compliant else "non-compliant",
+                    "total_issues": report.total_issues,
+                    "issues": [
+                        {
+                            "severity": issue.severity,
+                            "category": issue.category,
+                            "message": issue.message,
+                            "recommendation": issue.recommendation
+                        }
+                        for issue in report.issues
+                    ],
+                    "timestamp": report.timestamp
+                }
+
+            except Exception as e:
+                self.logger.error(f"Failed to validate config: {e}")
+                raise HTTPException(status_code=500, detail=str(e))
+
     def run(self, debug: bool = False):
         """Run the FastAPI server"""
         uvicorn.run(
