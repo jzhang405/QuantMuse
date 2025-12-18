@@ -22,8 +22,11 @@ class TestConfigChecker:
 
     def teardown_method(self):
         """测试后清理"""
-        if self.temp_config_path.exists():
-            self.temp_config_path.unlink()
+        try:
+            if self.temp_config_path.exists():
+                self.temp_config_path.unlink()
+        except FileNotFoundError:
+            pass
 
     def test_load_config_success(self):
         """测试成功加载配置"""
@@ -51,7 +54,8 @@ class TestConfigChecker:
 
     def test_load_config_not_exists(self):
         """测试配置文件不存在"""
-        self.temp_config_path.unlink()
+        if self.temp_config_path.exists():
+            self.temp_config_path.unlink()
 
         result = self.checker.load_config()
 

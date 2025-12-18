@@ -1,5 +1,5 @@
 from binance.client import Client
-from binance.websockets import BinanceSocketManager
+from binance import BinanceSocketManager
 from datetime import datetime
 import pandas as pd
 import logging

@@ -72,15 +72,15 @@ class TestLLMIntegration(unittest.TestCase):
         """Test LLMIntegration initialization"""
         mock_provider_instance = Mock()
         mock_provider.return_value = mock_provider_instance
-        
+
         llm = LLMIntegration(
             provider="openai",
             api_key="test-key",
             model="gpt-3.5-turbo"
         )
-        
+
         self.assertIsNotNone(llm.provider)
-        mock_provider.assert_called_once_with("test-key", "gpt-3.5-turbo")
+        mock_provider.assert_called_once_with("test-key", "gpt-3.5-turbo", "https://api.openai.com/v1")
 
     def test_llm_integration_invalid_provider(self):
         """Test LLMIntegration with invalid provider"""

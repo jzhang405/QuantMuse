@@ -30,14 +30,15 @@ class TestFeatureFlags:
 
     def test_enable_flag(self):
         """测试启用功能"""
-        flag_name = 'test_flag'
+        flag_name = 'dragon_tiger_strategy'
+        original_value = self.flags.config.get(flag_name, True)
         self.flags.config[flag_name] = True
 
         assert self.flags.is_enabled(flag_name) is True
 
     def test_disable_flag(self):
         """测试禁用功能"""
-        flag_name = 'test_flag'
+        flag_name = 'dragon_tiger_strategy'
         self.flags.config[flag_name] = False
 
         assert self.flags.is_disabled(flag_name) is True
